@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: user-access-dashboard
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/users
+    autoDeploy: true
