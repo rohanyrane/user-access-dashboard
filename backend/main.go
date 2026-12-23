@@ -1,26 +1,22 @@
 package main
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 	"os"
 	"time"
+
+	"user-access-dashboard/backend/users"
 )
 
-func newHandler(users []User) http.Handler {
+func newHandler(list []users.User) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /api/users", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(users); err != nil {
-			log.Printf("write /api/users response: %v", err)
-		}
-	})
+	mux.Handle("/api/users", users.Handler(list))
 	return mux
 }
 
 func main() {
-	users, err := parseUsers(usersJSON)
+	list, err := users.Load()
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -32,7 +28,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:              ":" + port,
-		Handler:           newHandler(users),
+		Handler:           newHandler(list),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("API listening on http://localhost:%s/api/users", port)

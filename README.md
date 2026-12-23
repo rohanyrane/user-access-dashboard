@@ -58,9 +58,18 @@ May 18, 2025 is the date the sample table's "Days since change" values were calc
 ## Tests
 
 ```bash
-cd backend && go test ./...
+go test ./...          # from the repository root: Go handler and data
 cd frontend && npm test
 ```
+
+## Deployment on Vercel
+
+The app is set up for [Vercel](https://vercel.com), which serves the React build as static files and runs the Go handler as a serverless function. Both share one domain, so the API still needs no CORS.
+
+- `vercel.json` installs and builds `frontend/` and publishes `frontend/dist`.
+- `api/users.go` is the function Vercel runs for `/api/users`. It uses the same `backend/users` package as the local server, so both return identical data.
+
+To deploy, sign in to Vercel with GitHub, choose **Add New → Project**, import this repository and click **Deploy**. Keep the root directory as the repository root; the settings come from `vercel.json`. Every push to `main` then redeploys.
 
 ## API
 
@@ -87,7 +96,9 @@ cd frontend && npm test
 
 **Thresholds.** "Over a year" means more than 365 days, and "90+ days" includes day 90. Both rules are in `frontend/src/users.ts`.
 
-**Data is a JSON file embedded in the Go binary.** This keeps setup to one command. Dates are validated at startup, so a bad record stops the server. Changing the data requires a restart, and a real system would read from a database.
+**One handler, two ways to run it.** Locally, `backend/main.go` runs a normal HTTP server. On Vercel, `api/users.go` runs the same handler from `backend/users` as a serverless function, because Vercel does not run long-lived servers. The `go.mod` is at the repository root so Vercel can build the function.
+
+**Data is a JSON file embedded in the Go binary.** This keeps setup to one command. Dates are validated at startup, so a bad record stops the local server; on Vercel the function returns an error instead. Changing the data requires a restart, and a real system would read from a database.
 
 **Filtering happens in the browser.** That is instant for a small list. Thousands of users would call for filtering and pagination in the API.
 
@@ -111,11 +122,17 @@ A date later than the report date is shown as "Future date" instead of a negativ
 ## Project structure
 
 ```
+go.mod
+vercel.json        Vercel build settings
+api/
+  users.go         Vercel serverless function for /api/users
 backend/
-  main.go          server and /api/users route
-  users.go         User type, data loading and validation
-  users.json       sample data
+  main.go          local server
   main_test.go
+  users/
+    users.go       User type, data loading, validation and handler
+    users.json     sample data
+    users_test.go
 frontend/src/
   App.tsx          loading, errors and filters
   UserTable.tsx    table and highlights

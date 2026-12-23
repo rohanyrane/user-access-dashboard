@@ -1,14 +1,16 @@
-package main
+package users
 
 import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"log"
+	"net/http"
 	"time"
 )
 
 //go:embed users.json
-var usersJSON []byte
+var data []byte
 
 type User struct {
 	ID                  int    `json:"id"`
@@ -19,7 +21,11 @@ type User struct {
 	MFAEnabled          bool   `json:"mfaEnabled"`
 }
 
-func parseUsers(data []byte) ([]User, error) {
+func Load() ([]User, error) {
+	return Parse(data)
+}
+
+func Parse(data []byte) ([]User, error) {
 	var users []User
 	if err := json.Unmarshal(data, &users); err != nil {
 		return nil, fmt.Errorf("decode users: %w", err)
@@ -32,4 +38,18 @@ func parseUsers(data []byte) ([]User, error) {
 		}
 	}
 	return users, nil
+}
+
+func Handler(users []User) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			w.Header().Set("Allow", "GET, HEAD")
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if err := json.NewEncoder(w).Encode(users); err != nil {
+			log.Printf("write /api/users response: %v", err)
+		}
+	})
 }
