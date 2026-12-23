@@ -2,6 +2,8 @@
 
 A Go API that serves user account data, and a React app that shows it in a table with day counts computed live in the browser.
 
+**Live demo:** https://user-access-dashboard.vercel.app (API: https://user-access-dashboard.vercel.app/api/users)
+
 - Filter by MFA status, by old password, or by inactivity
 - Highlights passwords unchanged for over a year and accounts not accessed in 90+ days
 - Tests for the Go handler, the date logic and the React app
