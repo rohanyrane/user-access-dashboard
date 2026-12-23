@@ -4,9 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -69,25 +66,5 @@ func TestParseUsersRejectsBadInput(t *testing.T) {
 				t.Error("expected an error")
 			}
 		})
-	}
-}
-
-func TestWithStaticServesAppAndAPI(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<h1>app</h1>"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	handler := withStatic(newHandler(nil), dir)
-
-	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "app") {
-		t.Errorf("GET / = %d %q, want the index page", rec.Code, rec.Body.String())
-	}
-
-	rec = httptest.NewRecorder()
-	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/users", nil))
-	if rec.Code != http.StatusOK {
-		t.Errorf("GET /api/users = %d, want 200", rec.Code)
 	}
 }

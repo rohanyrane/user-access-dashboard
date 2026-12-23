@@ -62,25 +62,6 @@ cd backend && go test ./...
 cd frontend && npm test
 ```
 
-## Deployment
-
-In production one Go server serves both the API and the built React app. When `STATIC_DIR` is set, the server serves the files in that folder at `/`, alongside `/api/users`, so the page and the API share one origin and still need no CORS.
-
-The `Dockerfile` builds the frontend, compiles the Go server and copies both into a small image:
-
-```bash
-docker build -t user-access-dashboard .
-docker run -p 8080:8080 user-access-dashboard
-```
-
-Then open http://localhost:8080.
-
-### Hosting on Render
-
-`render.yaml` describes the service for [Render](https://render.com)'s free plan. In the Render dashboard, choose **New → Blueprint**, connect this repository and apply it. Render builds the Dockerfile, sets `PORT`, checks `/api/users` for health and redeploys on every push to `main`.
-
-On the free plan the service sleeps after 15 minutes without traffic, so the first visit after that takes up to a minute to load.
-
 ## API
 
 `GET /api/users` returns a JSON array:
@@ -130,10 +111,8 @@ A date later than the report date is shown as "Future date" instead of a negativ
 ## Project structure
 
 ```
-Dockerfile         production image: built frontend plus Go server
-render.yaml        Render service definition
 backend/
-  main.go          server, /api/users route and static file serving
+  main.go          server and /api/users route
   users.go         User type, data loading and validation
   users.json       sample data
   main_test.go

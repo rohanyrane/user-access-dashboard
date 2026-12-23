@@ -19,13 +19,6 @@ func newHandler(users []User) http.Handler {
 	return mux
 }
 
-func withStatic(api http.Handler, dir string) http.Handler {
-	mux := http.NewServeMux()
-	mux.Handle("/api/", api)
-	mux.Handle("/", http.FileServer(http.Dir(dir)))
-	return mux
-}
-
 func main() {
 	users, err := parseUsers(usersJSON)
 	if err != nil {
@@ -37,14 +30,9 @@ func main() {
 		port = "8080"
 	}
 
-	handler := newHandler(users)
-	if dir := os.Getenv("STATIC_DIR"); dir != "" {
-		handler = withStatic(handler, dir)
-	}
-
 	server := &http.Server{
 		Addr:              ":" + port,
-		Handler:           handler,
+		Handler:           newHandler(users),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("API listening on http://localhost:%s/api/users", port)
